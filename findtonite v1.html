@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Findtonite v1 // OSINT Dashboard</title>
+
+<style>
+html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    background: #05070f;
+    color: #e5e7eb;
+    font-family: Arial, sans-serif;
+}
+
+.container {
+    max-width: 1000px;
+    margin: auto;
+    padding: 40px 20px;
+}
+
+header {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+header h1 {
+    color: #38bdf8;
+    letter-spacing: 2px;
+}
+
+header p {
+    color: #94a3b8;
+}
+
+.box {
+    background: #0b1220;
+    border: 1px solid #1f2937;
+    padding: 20px;
+    border-radius: 14px;
+}
+
+input {
+    width: 70%;
+    padding: 14px;
+    border-radius: 10px;
+    border: 1px solid #1f2937;
+    background: #0f172a;
+    color: white;
+    outline: none;
+}
+
+button {
+    padding: 14px 18px;
+    border: none;
+    border-radius: 10px;
+    background: #0ea5e9;
+    color: white;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+button:hover {
+    background: #0284c7;
+}
+
+#error {
+    margin-top: 10px;
+    color: #fb7185;
+    display: none;
+}
+
+#status {
+    margin-top: 10px;
+    color: #38bdf8;
+    display: none;
+}
+
+.results {
+    margin-top: 25px;
+    display: none;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 15px;
+    margin-top: 15px;
+}
+
+.card {
+    background: #0b1220;
+    border: 1px solid #1f2937;
+    border-radius: 12px;
+    padding: 15px;
+}
+
+.card h3 {
+    margin: 0;
+    color: #38bdf8;
+}
+
+.card p {
+    font-size: 0.85rem;
+    color: #94a3b8;
+}
+
+a {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 8px 12px;
+    background: #1f2937;
+    border-radius: 8px;
+    color: #60a5fa;
+    text-decoration: none;
+}
+
+a:hover {
+    background: #38bdf8;
+    color: #0b1720;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+    <h1>FINDTONITE v1</h1>
+    <p>OSINT Intelligence Pivot Dashboard</p>
+</header>
+
+<div class="box">
+    <input id="emailInput" placeholder="Enter email (example@gmail.com)">
+    <button onclick="run()">Analyze</button>
+
+    <div id="error">❌ Please enter a valid email address</div>
+    <div id="status">🔎 Scanning OSINT sources...</div>
+</div>
+
+<div class="results" id="results">
+
+    <h2 id="title"></h2>
+
+    <div class="grid">
+
+        <div class="card">
+            <h3>Epieos</h3>
+            <p>Google account footprint lookup</p>
+            <a id="epieos" target="_blank" rel="noopener noreferrer">Open Search</a>
+        </div>
+
+        <div class="card">
+            <h3>Hunter.io</h3>
+            <p>Email and domain intelligence</p>
+            <a id="hunter" target="_blank" rel="noopener noreferrer">Open Search</a>
+        </div>
+
+        <div class="card">
+            <h3>IntelX</h3>
+            <p>Leak & archive dataset search</p>
+            <a id="intelx" target="_blank" rel="noopener noreferrer">Open Search</a>
+        </div>
+
+        <div class="card">
+            <h3>Google Dork</h3>
+            <p>Public web footprint search</p>
+            <a id="google" target="_blank" rel="noopener noreferrer">Open Search</a>
+        </div>
+
+        <div class="card">
+            <h3>HaveIBeenPwned</h3>
+            <p>Breach database check</p>
+            <a id="hibp" target="_blank" rel="noopener noreferrer">Open Tool</a>
+        </div>
+
+        <div class="card">
+            <h3>Dehashed</h3>
+            <p>Leak search engine</p>
+            <a id="dehashed" target="_blank" rel="noopener noreferrer">Open Search</a>
+        </div>
+
+    </div>
+
+</div>
+
+</div>
+
+<script>
+function run() {
+
+    let email = document.getElementById("emailInput").value.trim();
+
+    let regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    let error = document.getElementById("error");
+    let status = document.getElementById("status");
+    let results = document.getElementById("results");
+
+    error.style.display = "none";
+    status.style.display = "none";
+    results.style.display = "none";
+
+    if (!regex.test(email)) {
+        error.style.display = "block";
+        return;
+    }
+
+    status.style.display = "block";
+
+    setTimeout(() => {
+
+        status.style.display = "none";
+        results.style.display = "block";
+
+        document.getElementById("title").innerText =
+            "Results for: " + email;
+
+        document.getElementById("epieos").href =
+            "https://epieos.com/?q=" + encodeURIComponent(email);
+
+        document.getElementById("hunter").href =
+            "https://hunter.io/email-verifier/" + encodeURIComponent(email);
+
+        document.getElementById("intelx").href =
+            "https://intelx.io/?s=" + encodeURIComponent(email);
+
+        document.getElementById("google").href =
+            "https://www.google.com/search?q=" + encodeURIComponent('"' + email + '"');
+
+        document.getElementById("hibp").href =
+            "https://haveibeenpwned.com/";
+
+        document.getElementById("dehashed").href =
+            "https://www.dehashed.com/search?query=" + encodeURIComponent(email);
+
+    }, 500);
+}
+
+/* ENTER KEY SUPPORT */
+document.getElementById("emailInput").addEventListener("keydown", function(event) {
+    if (event.key === "Enter") {
+        run();
+    }
+});
+</script>
+
+</body>
+</html>
