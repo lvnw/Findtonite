@@ -3,38 +3,71 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Findtonite v1 // OSINT Dashboard</title>
+<title>Findtonite</title>
 
 <style>
-html, body {
+
+html {
+    background: #05070f;
+}
+
+body {
     margin: 0;
-    padding: 0;
-    min-height: 100vh;
+    font-family: monospace;
     background: #05070f;
     color: #e5e7eb;
-    font-family: Arial, sans-serif;
+    display: flex;
+    min-height: 100vh;
 }
 
-.container {
-    max-width: 1000px;
-    margin: auto;
-    padding: 40px 20px;
+/* SIDEBAR (SMALLER CLEAN) */
+.sidebar {
+    width: 150px;
+    height: 100vh;
+    background: #0b0f1a;
+    border-right: 1px solid #1f2937;
+    padding: 12px;
+    position: fixed;
 }
 
-header {
-    text-align: center;
-    margin-bottom: 25px;
-}
-
-header h1 {
+.sidebar h2 {
     color: #38bdf8;
-    letter-spacing: 2px;
+    font-size: 13px;
 }
 
-header p {
+.tab {
+    margin-top: 10px;
+    padding: 8px;
+    background: #111827;
+    border: 1px solid #1f2937;
+    cursor: pointer;
+    border-radius: 6px;
     color: #94a3b8;
+    font-size: 12px;
 }
 
+.tab:hover {
+    border-color: #38bdf8;
+    color: #38bdf8;
+}
+
+/* MAIN AREA */
+.main {
+    margin-left: 170px;
+    padding: 25px;
+    width: 100%;
+}
+
+/* TABS */
+.section {
+    display: none;
+}
+
+.active {
+    display: block;
+}
+
+/* V1 ORIGINAL STYLE (UNCHANGED FEEL) */
 .box {
     background: #0b1220;
     border: 1px solid #1f2937;
@@ -87,7 +120,6 @@ button:hover {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
     gap: 15px;
-    margin-top: 15px;
 }
 
 .card {
@@ -98,7 +130,6 @@ button:hover {
 }
 
 .card h3 {
-    margin: 0;
     color: #38bdf8;
 }
 
@@ -126,7 +157,15 @@ a:hover {
 
 <body>
 
-<div class="container">
+<div class="sidebar">
+    <h2>FINDTONITE</h2>
+    <div class="tab" onclick="showTab('v1')">Findtonite v1</div>
+    <div class="tab" onclick="showTab('v2')">Findtonite v2</div>
+</div>
+
+<div class="main">
+
+<div id="v1" class="section active">
 
 <header>
     <h1>FINDTONITE v1</h1>
@@ -150,37 +189,37 @@ a:hover {
         <div class="card">
             <h3>Epieos</h3>
             <p>Google account footprint lookup</p>
-            <a id="epieos" target="_blank" rel="noopener noreferrer">Open Search</a>
+            <a id="epieos" target="_blank">Open Search</a>
         </div>
 
         <div class="card">
             <h3>Hunter.io</h3>
             <p>Email and domain intelligence</p>
-            <a id="hunter" target="_blank" rel="noopener noreferrer">Open Search</a>
+            <a id="hunter" target="_blank">Open Search</a>
         </div>
 
         <div class="card">
             <h3>IntelX</h3>
             <p>Leak & archive dataset search</p>
-            <a id="intelx" target="_blank" rel="noopener noreferrer">Open Search</a>
+            <a id="intelx" target="_blank">Open Search</a>
         </div>
 
         <div class="card">
             <h3>Google Dork</h3>
             <p>Public web footprint search</p>
-            <a id="google" target="_blank" rel="noopener noreferrer">Open Search</a>
+            <a id="google" target="_blank">Open Search</a>
         </div>
 
         <div class="card">
             <h3>HaveIBeenPwned</h3>
             <p>Breach database check</p>
-            <a id="hibp" target="_blank" rel="noopener noreferrer">Open Tool</a>
+            <a id="hibp" target="_blank">Open Tool</a>
         </div>
 
         <div class="card">
             <h3>Dehashed</h3>
             <p>Leak search engine</p>
-            <a id="dehashed" target="_blank" rel="noopener noreferrer">Open Search</a>
+            <a id="dehashed" target="_blank">Open Search</a>
         </div>
 
     </div>
@@ -189,11 +228,30 @@ a:hover {
 
 </div>
 
+<div id="v2" class="section">
+
+<h1>Findtonite v2 // OSINT Engine</h1>
+<p>Basic intelligence engine (WIP)</p>
+
+<input id="emailInputV2" placeholder="Enter email">
+<button onclick="runV2()">Scan</button>
+
+<div id="v2results"></div>
+
+</div>
+
+</div>
+
 <script>
+
+function showTab(tab) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.getElementById(tab).classList.add('active');
+}
+
 function run() {
 
     let email = document.getElementById("emailInput").value.trim();
-
     let regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
     let error = document.getElementById("error");
@@ -240,12 +298,32 @@ function run() {
     }, 500);
 }
 
-/* ENTER KEY SUPPORT */
 document.getElementById("emailInput").addEventListener("keydown", function(event) {
-    if (event.key === "Enter") {
-        run();
-    }
+    if (event.key === "Enter") run();
 });
+
+function runV2() {
+
+    let email = document.getElementById("emailInputV2").value.trim();
+    let out = document.getElementById("v2results");
+
+    let regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (!regex.test(email)) {
+        out.innerHTML = "<div class='card'>❌ Invalid email</div>";
+        return;
+    }
+
+    out.innerHTML = `
+        <div class='card'>Email: ${email}</div>
+        <div class='card'>Domain: ${email.split("@")[1]}</div>
+    `;
+}
+
+document.getElementById("emailInputV2").addEventListener("keydown", function(e) {
+    if (e.key === "Enter") runV2();
+});
+
 </script>
 
 </body>
